@@ -444,7 +444,7 @@
       font-weight: 700;
     }
 
-    .sec1-table input[type="date"], .sec2-table input[type="date"], .sig-date-inp input[type="date"] { display: none !important; }
+    .sec1-table input[id="dob"], .sec1-table input[id="regDate"], .sec2-table input[id^="cdate_"], .sig-date-inp input { display: none !important; }
     .print-date-text { display: inline !important; font-weight: 700; }
 
     .sec2-table tr.empty-row { display: none !important; }
@@ -584,7 +584,7 @@
         <td class="sl">4</td>
         <td class="lbl">Date of Birth (DOB) :</td>
         <td class="inp" style="text-align:center;">
-          <input type="date" id="dob" onchange="recalculate()">
+          <input type="text" id="dob" placeholder="DD/MM/YYYY" maxlength="10" style="text-align:center;" oninput="formatDateInput(this); recalculate();" onblur="validateSimpleDate(this)">
           <span id="dobPrint" class="print-date-text"></span>
         </td>
         <td class="chk" id="chkDob"></td>
@@ -601,7 +601,7 @@
         <td class="sl">5</td>
         <td class="lbl">Registration Date :</td>
         <td class="inp" style="text-align:center;">
-          <input type="date" id="regDate" onchange="recalculate()">
+          <input type="text" id="regDate" placeholder="DD/MM/YYYY" maxlength="10" style="text-align:center;" oninput="formatDateInput(this); recalculate();" onblur="validateSimpleDate(this)">
           <span id="regDatePrint" class="print-date-text"></span>
         </td>
         <td class="chk" id="chkRegDate"></td>
@@ -665,7 +665,7 @@
       <div class="sig-date-row">
         <div class="sig-date-lbl">Date :</div>
         <div class="sig-date-inp">
-          <input type="date" id="sloDate" onchange="syncSigDates()">
+          <input type="text" id="sloDate" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatDateInput(this); syncSigDates();" onblur="syncSigDates()">
           <span id="sloDatePrint" class="print-date-text"></span>
         </div>
       </div>
@@ -686,7 +686,7 @@
       <div class="sig-date-row">
         <div class="sig-date-lbl">Date :</div>
         <div class="sig-date-inp">
-          <input type="date" id="ckcoDate" onchange="syncSigDates()">
+          <input type="text" id="ckcoDate" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatDateInput(this); syncSigDates();" onblur="syncSigDates()">
           <span id="ckcoDatePrint" class="print-date-text"></span>
         </div>
       </div>
@@ -696,7 +696,7 @@
       <div class="sig-date-row">
         <div class="sig-date-lbl">Date :</div>
         <div class="sig-date-inp">
-          <input type="date" id="imwDate" onchange="syncSigDates()">
+          <input type="text" id="imwDate" placeholder="DD/MM/YYYY" maxlength="10" oninput="formatDateInput(this); syncSigDates();" onblur="syncSigDates()">
           <span id="imwDatePrint" class="print-date-text"></span>
         </div>
       </div>
@@ -712,9 +712,57 @@ const GP_STORAGE_KEY = "WBBOCWWB_TAMLUK_SAVED_GP";
 // Date helpers (pure local dates, zero timezone drift)
 function parseISO(str) {
   if (!str) return null;
-  const p = str.split("-").map(Number);
-  if (p.length !== 3 || isNaN(p[0])) return null;
-  return new Date(p[0], p[1] - 1, p[2]);
+  str = str.trim();
+  // Support YYYY-MM-DD
+  let m = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (m) {
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
+    return null;
+  }
+  // Support DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY
+  m = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (m) {
+    const d = +m[1], mo = +m[2], y = +m[3];
+    if (y < 1900 || y > 2099 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
+    return null;
+  }
+  return null;
+}
+
+// Auto-format DD/MM/YYYY as user types (never resets DD/MM when typing year!)
+function formatDateInput(inp) {
+  const pos = inp.selectionStart;
+  const raw = inp.value;
+  // Allow only digits and / - .
+  let digits = raw.replace(/[^0-9]/g, "").slice(0, 8);
+  let out = digits;
+  if (digits.length > 4) {
+    out = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
+  } else if (digits.length > 2) {
+    out = digits.slice(0, 2) + "/" + digits.slice(2);
+  }
+  if (inp.value !== out) {
+    inp.value = out;
+  }
+}
+
+function validateSimpleDate(inp) {
+  const v = inp.value.trim();
+  if (!v) { recalculate(); return; }
+  const dt = parseISO(v);
+  if (!dt) {
+    alert("সঠিক তারিখ DD/MM/YYYY ফরম্যাটে লিখুন (যেমন: 12/02/2011)।");
+    inp.value = "";
+    recalculate();
+    setTimeout(() => inp.focus(), 10);
+    return;
+  }
+  inp.value = fmtDMY(dt, "/");
+  recalculate();
 }
 function fmtDMY(d, sep = "/") {
   if (!d) return "";
@@ -748,8 +796,7 @@ function addDays(d, days) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 }
 function todayISO() {
-  const t = new Date();
-  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  return fmtDMY(new Date(), "/");
 }
 function diffYM(d1, d2) {
   let y = d2.getFullYear() - d1.getFullYear();
@@ -776,7 +823,7 @@ function buildRows() {
       <td class="edit-cell"><input type="text" id="book_${i}" oninput="recalculate()"></td>
       <td class="edit-cell"><input type="text" id="sl_${i}" oninput="recalculate()"></td>
       <td class="edit-cell">
-        <input type="date" id="cdate_${i}" onchange="recalculate()" onblur="validateRowDate(${i})" onkeydown="if(event.key==='Enter'){validateRowDate(${i});}">
+        <input type="text" id="cdate_${i}" placeholder="DD/MM/YYYY" maxlength="10" style="width:92px;" oninput="formatDateInput(this); recalculate();" onblur="validateRowDate(${i})" onkeydown="if(event.key==='Enter'){validateRowDate(${i});}">
         <span id="cdatePrint_${i}" class="print-date-text"></span>
       </td>
       ${feeCell}
@@ -798,10 +845,17 @@ function buildRows() {
 // - Subsequent Receipts (idx > 0): Full date (DD/MM/YYYY) >= previous row's date
 function validateRowDate(idx) {
   const inp = document.getElementById(`cdate_${idx}`);
-  const rawVal = inp.value;
-  if (!rawVal || rawVal.length < 10) { recalculate(); return; }
+  const rawVal = inp.value.trim();
+  if (!rawVal) { recalculate(); return; }
   const dt = parseISO(rawVal);
-  if (!dt) { recalculate(); return; }
+  if (!dt) {
+    inp.value = "";
+    recalculate();
+    alert("ভুল তারিখ!\nসঠিক তারিখ DD/MM/YYYY ফরম্যাটে লিখুন (যেমন: 12/02/2011)।");
+    setTimeout(() => inp.focus(), 10);
+    return;
+  }
+  inp.value = fmtDMY(dt, "/");
 
   if (idx === 0) {
     const regRaw = document.getElementById("regDate").value;
@@ -1045,13 +1099,7 @@ function recalculate() {
     if (toDt && (!maxTo || toDt > maxTo)) maxTo = toDt;
     if (toDt) prevTo = toDt;
     if (cdt) prevColl = cdt;
-    // Dynamically set min date for next row's calendar picker
-    if (i === 0 && regDate) {
-      document.getElementById("cdate_0").min = document.getElementById("regDate").value;
-    }
-    if (i + 1 < NUM_ROWS && cdt) {
-      document.getElementById(`cdate_${i + 1}`).min = document.getElementById(`cdate_${i}`).value;
-    }
+
 
     rowsData.push({ i, statusTxt, isDefault, isExcess, cdt, fromDt, toDt });
   }
@@ -1139,20 +1187,50 @@ function applyAutoPrintZoom() {
   document.documentElement.style.setProperty("--print-zoom", z);
 }
 
+const ORIGINAL_DOC_TITLE = "WBBOCWWB Pension Calculation Sheet - Tamluk Block";
+
+function setPdfFilenameTitle() {
+  const rawName = (document.getElementById("workerName").value.trim() || "Worker").toUpperCase();
+  const rawGp = document.getElementById("gpSelect").value.trim().toUpperCase();
+  const safeName = rawName.replace(/[\\/:*?"<>|]/g, "_");
+  const safeGp = rawGp.replace(/[\\/:*?"<>|]/g, "_");
+  document.title = safeGp ? `${safeName} - ${safeGp}` : safeName;
+}
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+    const gpEl = document.getElementById("gpSelect");
+    if (!gpEl.value.trim()) {
+      e.preventDefault();
+      alert("আপনি গ্রাম পঞ্চায়েত (GP) সিলেক্ট করেননি!\nঅনুগ্রহ করে ওপরে ডানদিকে গ্রাম পঞ্চায়েতের নাম সিলেক্ট করে তারপর প্রিন্ট বা PDF সেভ করুন।\n(আপনার এন্ট্রি করা সমস্ত ডেটা অক্ষুণ্ণ থাকবে।)");
+      gpEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      gpEl.focus();
+    }
+  }
+});
+
 window.addEventListener("beforeprint", () => {
+  setPdfFilenameTitle();
   syncSigDates();
   applyAutoPrintZoom();
 });
 
+window.addEventListener("afterprint", () => {
+  document.title = ORIGINAL_DOC_TITLE;
+});
+
 function printOrPDF() {
-  const wName = (document.getElementById("workerName").value.trim() || "Worker").toUpperCase();
-  const gp = document.getElementById("gpSelect").value.trim().toUpperCase();
-  const origTitle = document.title;
-  document.title = gp ? `${wName} - ${gp}` : wName;
+  const gpEl = document.getElementById("gpSelect");
+  if (!gpEl.value.trim()) {
+    alert("আপনি গ্রাম পঞ্চায়েত (GP) সিলেক্ট করেননি!\nঅনুগ্রহ করে ওপরে ডানদিকে গ্রাম পঞ্চায়েতের নাম সিলেক্ট করে তারপর প্রিন্ট বা PDF সেভ করুন।\n(আপনার এন্ট্রি করা সমস্ত ডেটা অক্ষুণ্ণ থাকবে।)");
+    gpEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    gpEl.focus();
+    return;
+  }
+  setPdfFilenameTitle();
   syncSigDates();
   applyAutoPrintZoom();
   window.print();
-  setTimeout(() => { document.title = origTitle; }, 1000);
 }
 
 function clearForm() {
@@ -1187,8 +1265,8 @@ function loadSample() {
   document.getElementById("workerName").value = "Sample Construction Worker";
   document.getElementById("ssinNo").value = "190123456789";
   document.getElementById("regNo").value = "wb/tml/cp/123456";
-  document.getElementById("dob").value = "1960-01-01";
-  document.getElementById("regDate").value = "2011-12-22";
+  document.getElementById("dob").value = "01/01/1960";
+  document.getElementById("regDate").value = "22/12/2011";
 
   for (let i = 0; i < NUM_ROWS; i++) {
     document.getElementById(`book_${i}`).value = "";
@@ -1198,16 +1276,16 @@ function loadSample() {
     document.getElementById(`sub_${i}`).value = "";
   }
   const sample = [
-    ["3488","341","2011-12-22",20,60],
-    ["6839","393","2012-03-20",null,60],
-    ["6614","150","2012-07-03",null,60],
-    ["0042","073","2013-01-15",null,120],
-    ["45","140","2013-04-08",null,50],
-    ["9157","46","2015-04-20",null,30],
-    ["9157","46","2015-04-20",null,30],
-    ["1778","176","2016-05-19",null,30],
-    ["1770","378","2017-06-18",null,30],
-    ["1376","217","2018-04-06",null,30]
+    ["3488","341","22/12/2011",20,60],
+    ["6839","393","20/03/2012",null,60],
+    ["6614","150","03/07/2012",null,60],
+    ["0042","073","15/01/2013",null,120],
+    ["45","140","08/04/2013",null,50],
+    ["9157","46","20/04/2015",null,30],
+    ["9157","46","20/04/2015",null,30],
+    ["1778","176","19/05/2016",null,30],
+    ["1770","378","18/06/2017",null,30],
+    ["1376","217","06/04/2018",null,30]
   ];
   sample.forEach((r, idx) => {
     document.getElementById(`book_${idx}`).value = r[0];
@@ -1227,5 +1305,5 @@ syncSigDates();
 recalculate();
 </script>
 </body>
-<!-- v22-compact-1page -->
+<!-- v24-gp-mandatory-print -->
 </html>
