@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WBBOCWWB Pension Calculation Sheet - Tamluk Block</title>
+<style>
+  :root {
+    --dark-navy: #1B365D;
+    --med-navy: #2C5282;
+    --label-bg: #EDF2F7;
+    --calc-bg: #F1F5F9;
+    --note-bg: #F8FAFC;
+    --input-bg: #FFF9DB;
+    --input-border: #D69E2E;
+    --border-lt: #CBD5E0;
+    --text-dark: #1A202C;
+    --eligible-bg: #14532D;
+    --rejected-bg: #991B1B;
+    --soft-green-bg: #DCFCE7;
+    --soft-green-fg: #166534;
+    --soft-red-bg: #FEE2E2;
+    --soft-red-fg: #991B1B;
+    --excess-row: #F3E8FF;
+    --excess-badge: #7E22CE;
+    --excess-fg: #6B21A8;
+    --stamp-ink: #1E3A8A;
+    --stamp-bg: #EFF6FF;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Noto Sans Bengali", Calibri, Arial, sans-serif;
+    background: #E2E8F0;
+    color: var(--text-dark);
+    margin: 0;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  /* Top Action Toolbar (Non-Printing) */
+  .toolbar {
+    max-width: 1380px;
+    margin: 0 auto 10px auto;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn-pdf { background: #B91C1C; color: #FFF; }
+  .btn-print { background: #1D4ED8; color: #FFF; }
+  .btn-clear { background: #B45309; color: #FFF; }
+  .btn-sample { background: #0F766E; color: #FFF; }
+  .btn-guide { background: #334155; color: #FFF; }
+
+  /* Guidelines Drawer (Non-Printing) */
+  .guide-panel {
+    max-width: 1380px;
+    margin: 0 auto 12px auto;
+    background: #FFFFFF;
+    border: 2px solid var(--dark-navy);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: none;
+  }
+  .guide-panel.open { display: block; }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .guide-card {
+    border: 1px solid var(--border-lt);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .guide-card h4 { margin: 0 0 4px 0; font-size: 12.5px; color: var(--dark-navy); }
+
+  /* Main Sheet Container */
+  .sheet-wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border: 1px solid #94A3B8;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    padding: 12px;
+  }
+
+  /* Header Banner */
+  .title-banner {
+    background: var(--dark-navy);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 8px 10px;
+  }
+  .title-banner h1 { margin: 0; font-size: 19px; letter-spacing: 0.4px; }
+  .title-banner p { margin: 2px 0 0 0; font-size: 13.5px; color: #E2E8F0; font-weight: 600; }
+
+  /* Sub-header with Top-Right Persistent GP */
+  .gp-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border-lt);
+    border-top: none;
+    background: var(--note-bg);
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .office-sub { font-size: 12px; font-style: italic; color: var(--dark-navy); font-weight: 600; }
+  .gp-box { display: flex; align-items: center; gap: 8px; }
+  .gp-box label { font-weight: 700; color: var(--dark-navy); font-size: 13px; }
+  .gp-box select {
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--dark-navy);
+    min-width: 190px;
+  }
+  .gp-print-val { display: none; font-size: 14px; font-weight: 800; color: var(--dark-navy); text-transform: uppercase; }
+
+  /* Status Banner */
+  .status-bar {
+    display: flex;
+    border: 1.5px solid var(--dark-navy);
+    border-top: none;
+    margin-bottom: 8px;
+  }
+  .status-label {
+    background: var(--label-bg);
+    color: var(--dark-navy);
+    font-weight: 700;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    min-width: 220px;
+    text-align: right;
+    border-right: 1px solid var(--border-lt);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .status-value {
+    flex: 1;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-align: center;
+    background: #FEFCBF;
+    color: var(--text-dark);
+  }
+  .status-value.eligible { background: var(--eligible-bg); color: #FFFFFF; }
+  .status-value.rejected { background: var(--rejected-bg); color: #FFFFFF; }
+
+  /* Section Headings */
+  .sec-hdr {
+    background: var(--med-navy);
+    color: #FFFFFF;
+    font-weight: 700;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    margin-top: 6px;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    border: 1px solid var(--border-lt);
+    padding: 4px 6px;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--dark-navy);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  /* Section 1 Table */
+  .sec1-table td.sl { width: 34px; text-align: center; font-weight: 700; background: var(--label-bg); color: var(--dark-navy); }
+  .sec1-table td.lbl { width: 245px; font-weight: 700; background: var(--label-bg); }
+  .sec1-table td.inp { width: 220px; background: var(--input-bg); border-color: var(--input-border); }
+  .sec1-table td.inp.locked-calc { background: var(--calc-bg); border-color: var(--border-lt); text-align: center; font-weight: 700; color: var(--med-navy); font-size: 13.5px; }
+  .sec1-table td.chk { width: 175px; background: var(--calc-bg); text-align: center; font-weight: 700; color: var(--med-navy); font-size: 12px; }
+  .sec1-table td.note { background: var(--note-bg); font-size: 11.5px; color: #334155; }
+  .sec1-table input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-dark);
+    outline: none;
+    font-family: inherit;
+  }
+  .mandatory-status {
+    background: #FEFCBF;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--border-lt);
+    border-top: none;
+    margin-bottom: 6px;
+  }
+  .mandatory-status.done { background: var(--soft-green-bg); color: var(--soft-green-fg); }
+
+  /* Section 2 Table */
+  .rule-strip {
+    background: var(--note-bg);
+    border: 1px solid var(--border-lt);
+    border-top: none;
+    padding: 5px 8px;
+    font-size: 11px;
+    color: #334155;
+  }
+  .sec2-wrap { overflow-x: auto; }
+  .sec2-table td { font-size: 12px; text-align: center; }
+  .sec2-table td.sl-col { background: var(--label-bg); font-weight: 700; color: var(--dark-navy); width: 28px; }
+  .sec2-table td.edit-cell { background: var(--input-bg); padding: 2px 3px; }
+  .sec2-table td.disabled-cell { background: #E2E8F0; color: #94A3B8; }
+  .sec2-table td.calc-cell { background: var(--calc-bg); color: var(--med-navy); font-weight: 600; }
+  .sec2-table td.next-col { background: #EFF6FF; color: var(--med-navy); font-size: 11px; font-weight: 600; }
+  .sec2-table td.rem-col { background: var(--calc-bg); text-align: left; font-size: 11px; color: var(--dark-navy); }
+  .sec2-table td.order-col { background: var(--note-bg); text-align: left; font-size: 10.5px; color: var(--dark-navy); width: 175px; }
+
+  .sec2-table input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    text-align: center;
+    outline: none;
+    font-family: inherit;
+    color: var(--text-dark);
+  }
+  .sec2-table input[type="number"] { text-align: right; font-weight: 600; }
+  .sec2-table input[type="date"] { font-size: 11.5px; width: 118px; }
+
+  /* Row / Status Highlights */
+  tr.excess-row td { background: var(--excess-row) !important; }
+  tr.excess-row td.rem-col { color: var(--excess-fg) !important; font-weight: 700; }
+  td.st-ok { background: var(--soft-green-bg) !important; color: var(--soft-green-fg) !important; font-weight: 700; }
+  td.st-def { background: var(--soft-red-bg) !important; color: var(--soft-red-fg) !important; font-weight: 700; }
+  td.st-rej { background: var(--rejected-bg) !important; color: #FFFFFF !important; font-weight: 700; }
+  td.st-exc { background: var(--excess-badge) !important; color: #FFFFFF !important; font-weight: 700; }
+
+  /* Totals & Excess Summary */
+  .total-row td {
+    background: #E2E8F0 !important;
+    font-weight: 700;
+    color: var(--dark-navy);
+    font-size: 12.5px;
+    border-top: 1.5px solid var(--dark-navy);
+    border-bottom: 2px double var(--dark-navy);
+    padding: 6px;
+  }
+  .excess-summary-row td {
+    background: var(--excess-row) !important;
+    font-weight: 700;
+    color: var(--excess-fg);
+    font-size: 12.5px;
+    border-bottom: 2px double var(--dark-navy);
+    padding: 6px;
+  }
+
+  /* Footer Signatures & Official Stamps (Exact v22 Order) */
+  .slo-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+  .sig-card {
+    border: 1px solid #94A3B8;
+    width: 260px;
+    background: #FFFFFF;
+  }
+  .sig-top {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+    font-weight: 700;
+    color: var(--dark-navy);
+    font-size: 12.5px;
+  }
+  .sig-date-row {
+    display: flex;
+    border-top: 1px solid #94A3B8;
+    font-size: 12px;
+  }
+  .sig-date-lbl {
+    background: var(--label-bg);
+    font-weight: 700;
+    padding: 3px 8px;
+    border-right: 1px solid #94A3B8;
+  }
+  .sig-date-inp {
+    flex: 1;
+    padding: 2px 6px;
+    text-align: center;
+  }
+  .sig-date-inp input {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    width: 100%;
+    outline: none;
+  }
+
+  /* Official Auto-Plotted Stamps */
+  .stamps-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .stamps-row.hidden { display: none; }
+  .stamp-box {
+    border: 1.5px dashed var(--stamp-ink);
+    background: var(--stamp-bg);
+    color: var(--stamp-ink);
+    font-weight: 700;
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-align: center;
+    padding: 8px 12px;
+    min-width: 240px;
+    max-width: 310px;
+    flex: 1;
+  }
+
+  /* Bottom 2-Col Signature: Left CKCO | Right IMW */
+  .bottom-sigs {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    gap: 20px;
+  }
+
+  /* Print-only Date Span */
+  .print-date-text { display: none; }
+
+  /* ==================== CLEAN A4 PORTRAIT PRINT / PDF STYLES ==================== */
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+  @media print {
+    body { background: #FFFFFF; padding: 0; font-size: 11px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print, .toolbar, .guide-panel, .mandatory-status, .rule-strip,
+    .sec1-table th.note-col, .sec1-table td.note,
+    .sec2-table th.next-col, .sec2-table td.next-col,
+    .sec2-table th.order-col, .sec2-table td.order-col {
+      display: none !important;
+    }
+    .sheet-wrap { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+    .gp-box select { display: none !important; }
+    .gp-print-val { display: inline !important; }
+
+    .sec1-table td.inp { background: #FFFFFF !important; border-color: #94A3B8 !important; }
+    .sec1-table input { font-size: 12px; }
+    .sec1-table input[type="date"], .sec2-table input[type="date"], .sig-date-inp input[type="date"] { display: none !important; }
+    .print-date-text { display: inline !important; font-weight: 700; }
+
+    .sec2-table tr.empty-row { display: none !important; }
+    .sec2-table td.edit-cell { background: #FFFFFF !important; }
+    .sec2-table input { font-size: 11px; }
+    .sec2-table th, .sec2-table td { padding: 3px 4px; border-color: #94A3B8; }
+    .title-banner h1 { font-size: 16px; }
+    .title-banner p { font-size: 12px; }
+    .sig-card { width: 220px; }
+    .sig-top { height: 36px; font-size: 11.5px; }
+    .stamp-box { font-size: 10.5px; padding: 6px 8px; min-width: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== NON-PRINTING ACTION TOOLBAR ==================== -->
+<div class="toolbar no-print">
+  <div class="toolbar-left">
+    <button class="btn btn-pdf" onclick="printOrPDF()">📄 Save Clean PDF / Print</button>
+    <button class="btn btn-clear" onclick="clearForm()">🧹 Clear Form (নতুন এন্ট্রি)</button>
+    <button class="btn btn-sample" onclick="loadSample()">📋 Load Sample Data</button>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn btn-guide" onclick="toggleGuide()">📖 সরকারি অর্ডার গাইডলাইন (৪টি অর্ডার)</button>
+  </div>
+</div>
+
+<!-- ==================== COLLAPSIBLE 4-ORDER GUIDELINE PANEL ==================== -->
+<div id="guidePanel" class="guide-panel no-print">
+  <strong style="color:var(--dark-navy); font-size:13.5px;">গুরুত্বপূর্ণ সরকারি অর্ডার ও গাইডলাইন (WBBOCWWB — Non-Printing)</strong>
+  <div class="guide-grid">
+    <div class="guide-card" style="background:#EFF6FF;">
+      <h4>১) e-District বন্ধ ও BMSSY মাইগ্রেশন (Memo No. 773, তাং: 10/10/2023)</h4>
+      • 16/10/2023 তারিখের পর e-District পোর্টালে রেজিস্ট্রেশন ও রিনিউয়াল আবেদন জমা নেওয়া বন্ধ করা হয়।<br>
+      • 01/11/2023 থেকে BMSSY পোর্টালে নতুন রেজিস্ট্রেশন চালু হলেও রিনিউয়াল মডিউল তখন চালু ছিল না।
+    </div>
+    <div class="guide-card" style="background:#FFFBEB;">
+      <h4>২) সাময়িক অফলাইন রিনিউয়াল ও রিস্টোরেশন (Order No. 81/GL/LC, তাং: 08/07/2024)</h4>
+      • 17/10/2023 থেকে e-District বন্ধ থাকায় নতুন অনলাইন মডিউল চালু না হওয়া পর্যন্ত সাময়িক অফলাইন রিনিউয়াল চালু করা হয়।<br>
+      • 17/10/2023 থেকে 08/07/2024-এর মধ্যে পোর্টাল বন্ধ থাকায় যারা ডিফল্টার হয়েছেন, তাদের মেম্বারশিপ রিস্টোর করার নির্দেশ রয়েছে।
+    </div>
+    <div class="guide-card" style="background:#F8FAFC;">
+      <h4>৩) ভ্যালিডিটি / ডিউ ডেট নির্ধারণ (Memo No. 823, তাং: 09/12/2024)</h4>
+      • 01/04/2013-এর আগে মাসে ₹২০ (ত্রৈমাসিক ₹৬০) এবং 01/04/2013 থেকে বছরে ₹৩০ হারে সাবস্ক্রিপশন।<br>
+      • BMSSY অনলাইন মডিউলে রেজিস্ট্রেশন ডেট ১ তারিখ হলে আগের মাসের শেষ দিন, অন্যথায় সেই মাসের আগের দিন ভ্যালিডিটি।
+    </div>
+    <div class="guide-card" style="background:#FEF2F2;">
+      <h4>৪) অফলাইন রিনিউয়াল সম্পূর্ণ বন্ধ (Memo No. 111, তাং: 24/02/2025)</h4>
+      • 16/12/2024 থেকে BMSSY পোর্টালে অনলাইন রিনিউয়াল মডিউল চালু হয়ে গেছে।<br>
+      • তাই এখন থেকে অফলাইন রিনিউয়াল সম্পূর্ণ বন্ধ এবং বাধ্যতামূলকভাবে অনলাইনেই রিনিউয়াল করতে হবে।
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN PENSION CALCULATION SHEET ==================== -->
+<div class="sheet-wrap">
+  <div class="title-banner">
+    <h1>PENSION CALCULATION SHEET (WBBOCWWB)</h1>
+    <p>Labour Welfare Facilitation Centre, Tamluk Block</p>
+  </div>
+
+  <!-- Top-Right Persistent Gram Panchayat -->
+  <div class="gp-bar">
+    <div class="office-sub">Office of the Inspector of Minimum Wages, Naikuri, Tamluk, Purba Medinipur</div>
+    <div class="gp-box">
+      <label for="gpSelect">Gram Panchayat (GP) :</label>
+      <select id="gpSelect" onchange="saveGP(); recalculate();">
+        <option value="">-- Select Gram Panchayat --</option>
+        <option value="Anantapur-I">Anantapur-I</option>
+        <option value="Anantapur-II">Anantapur-II</option>
+        <option value="Bishnubar-I">Bishnubar-I</option>
+        <option value="Bishnubar-II">Bishnubar-II</option>
+        <option value="Nilkunthia">Nilkunthia</option>
+        <option value="Padumpur-I">Padumpur-I</option>
+        <option value="Padumpur-II">Padumpur-II</option>
+        <option value="Pipulberia-I">Pipulberia-I</option>
+        <option value="Pipulberia-II">Pipulberia-II</option>
+        <option value="Srirampur-I">Srirampur-I</option>
+        <option value="Srirampur-II">Srirampur-II</option>
+        <option value="Uttar Sonamui">Uttar Sonamui</option>
+      </select>
+      <span id="gpPrintVal" class="gp-print-val"></span>
+    </div>
+  </div>
+
+  <!-- Top Remarks / Pension Status Banner -->
+  <div class="status-bar">
+    <div class="status-label">TOP REMARKS / PENSION STATUS :</div>
+    <div id="topStatus" class="status-value">⏳ PENDING — পাসবুকের রসিদ এন্ট্রি করুন (সর্বোচ্চ ২টি ডিফল্ট গ্রহণযোগ্য)</div>
+  </div>
+
+  <!-- SECTION 1: MANDATORY BENEFICIARY INPUTS -->
+  <div class="sec-hdr">SECTION 1: BENEFICIARY DETAILS &amp; 60-YEAR COMPLETION</div>
+  <table class="sec1-table">
+    <thead>
+      <tr>
+        <th>Sl.</th>
+        <th>Field Name (আবশ্যিক তথ্য)</th>
+        <th>Manual Entry</th>
+        <th>Format / Check</th>
+        <th class="note-col">BMSSY Portal &amp; Document Verification Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="sl">1</td>
+        <td class="lbl">Name of the Construction Worker :</td>
+        <td class="inp"><input type="text" id="workerName" placeholder="নাম লিখুন..." oninput="recalculate()"></td>
+        <td class="chk" id="chkName"></td>
+        <td class="note">BMSSY Portal ও Passbook/Form-II-এর সাথে নাম মিল থাকতে হবে; অমিল থাকলে Affidavit দিন বা IMW স্যারকে জিজ্ঞেস করুন।</td>
+      </tr>
+      <tr>
+        <td class="sl">2</td>
+        <td class="lbl">SSIN Number :</td>
+        <td class="inp"><input type="text" id="ssinNo" placeholder="SSIN নম্বর..." oninput="recalculate()"></td>
+        <td class="chk" id="chkSsin"></td>
+        <td class="note">BMSSY পোর্টাল অনুযায়ী শ্রমিকের SSIN নম্বর এন্ট্রি করুন।</td>
+      </tr>
+      <tr>
+        <td class="sl">3</td>
+        <td class="lbl">Registration Number :</td>
+        <td class="inp"><input type="text" id="regNo" placeholder="CP / CN নম্বর..." oninput="recalculate()"></td>
+        <td class="chk" id="chkRegNo"></td>
+        <td class="note">Alphanumeric রেজিস্ট্রেশন নম্বর (CP/CN) এন্ট্রি করুন।</td>
+      </tr>
+      <tr>
+        <td class="sl">4</td>
+        <td class="lbl">Date of Birth (DOB) :</td>
+        <td class="inp" style="text-align:center;">
+          <input type="date" id="dob" onchange="recalculate()">
+          <span id="dobPrint" class="print-date-text"></span>
+        </td>
+        <td class="chk" id="chkDob"></td>
+        <td class="note">BMSSY পোর্টালের সাথে চেক করতে হবে এবং যদি ভুল থাকে তাহলে Change Request করে বদলে নেবেন।</td>
+      </tr>
+      <tr>
+        <td class="sl">4a</td>
+        <td class="lbl">60 Years Completion Date :</td>
+        <td class="inp locked-calc" id="sixtyDate">—</td>
+        <td class="chk" id="chkSixty"></td>
+        <td class="note">হিসাবকৃত ৬০ বছর পূর্তির শেষ দিন (অটো-লক): যেমন 01/01/1960 হলে 31/12/2019।</td>
+      </tr>
+      <tr>
+        <td class="sl">5</td>
+        <td class="lbl">Registration Date :</td>
+        <td class="inp" style="text-align:center;">
+          <input type="date" id="regDate" onchange="recalculate()">
+          <span id="regDatePrint" class="print-date-text"></span>
+        </td>
+        <td class="chk" id="chkRegDate"></td>
+        <td class="note">রেজিস্ট্রেশন নম্বর CP বা CN যাই হোক, BMSSY Portal ও Passbook-এর সাথে হুবহু মিল থাকতে হবে।</td>
+      </tr>
+    </tbody>
+  </table>
+  <div id="mandatoryStatus" class="mandatory-status">⚠ 6 Mandatory Field(s) Remaining (৬টি ঘর এখনো ফাঁকা)</div>
+
+  <!-- SECTION 2: PASSBOOK RECEIPTS & DEFAULTING VERIFICATION -->
+  <div class="sec-hdr">SECTION 2: PASSBOOK RECEIPTS &amp; DEFAULTING VERIFICATION</div>
+  <div class="rule-strip">
+    নিয়ম: ১ম রসিদে Reg.Fee (₹20) ও Subscription (₹60) দিন। ৩১/০৩/২০১৩ পর্যন্ত জমা দেওয়া রসিদ মাসে ₹২০ হারে এবং ০১/০৪/২০১৩ থেকে প্রতি ₹৩০-এ পূর্ণ ১২ মাস হিসাব হবে। তারিখ অবশ্যই ক্রমানুসারে এন্ট্রি করতে হবে। &gt;২ বার Default হলে উপরে 'PENSION REJECTED / CANCELLED' দেখাবে।
+  </div>
+
+  <div class="sec2-wrap">
+    <table class="sec2-table" id="receiptTable">
+      <thead>
+        <tr>
+          <th>Sl.</th>
+          <th>বই নং<br>Book</th>
+          <th>ক্রমিক<br>Sl.No</th>
+          <th>সংগ্রহের তারিখ<br>Coll. Date</th>
+          <th>রেজি.<br>Fee ₹</th>
+          <th>সাবস্ক্রি.<br>Sub ₹</th>
+          <th>শুরু মাস<br>From</th>
+          <th>শেষ মাস<br>To</th>
+          <th>শেষ তারিখ<br>Due Date</th>
+          <th class="next-col">পরবর্তী জমার সময়সীমা<br>Next Coll. Within</th>
+          <th>Default Status /<br>Remarks</th>
+          <th>Officer Remarks<br>(Condonation / Excess)</th>
+          <th class="order-col">অর্ডার ভিত্তিক কারণ<br>(Non-Printing)</th>
+        </tr>
+      </thead>
+      <tbody id="receiptBody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="4" style="text-align:right;">TOTAL COLLECTED (মোট জমা) :</td>
+          <td id="totFee" style="text-align:right;">₹0</td>
+          <td id="totSub" style="text-align:right;">₹0</td>
+          <td colspan="2" id="totGrand">Grand: ₹0</td>
+          <td id="totPaidUpto" style="white-space:normal;">-</td>
+          <td class="next-col"></td>
+          <td colspan="2" id="totDefaults">Total Defaults: 0 (Max Allowed: 2)</td>
+          <td class="order-col"></td>
+        </tr>
+        <tr class="excess-summary-row">
+          <td colspan="5" style="text-align:right;">EXCESS PAYMENT AMOUNT (অতিরিক্ত জমা — ৬০ বছর পূর্তির পর) :</td>
+          <td id="totExcess" style="text-align:right;">₹0</td>
+          <td colspan="6" id="excessMsg">✓ No Excess Payment (₹0)</td>
+          <td class="order-col"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- RIGHT-ALIGNED PREPARED BY (SLO) -->
+  <div class="slo-row">
+    <div class="sig-card">
+      <div class="sig-top">Prepared By (SLO)</div>
+      <div class="sig-date-row">
+        <div class="sig-date-lbl">Date :</div>
+        <div class="sig-date-inp">
+          <input type="date" id="sloDate" onchange="syncSigDates()">
+          <span id="sloDatePrint" class="print-date-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL AUTO-PLOTTED STAMPS (Default 1, Default 2, Multi-Date Excess) -->
+  <div id="stampsRow" class="stamps-row hidden">
+    <div id="stampDef1" class="stamp-box" style="display:none;"></div>
+    <div id="stampDef2" class="stamp-box" style="display:none;"></div>
+    <div id="stampExcess" class="stamp-box" style="display:none;"></div>
+  </div>
+
+  <!-- BOTTOM 2-COLUMN SIGNATURE: LEFT CKCO | RIGHT IMW -->
+  <div class="bottom-sigs">
+    <div class="sig-card">
+      <div class="sig-top">Checked By (CKCO)</div>
+      <div class="sig-date-row">
+        <div class="sig-date-lbl">Date :</div>
+        <div class="sig-date-inp">
+          <input type="date" id="ckcoDate" onchange="syncSigDates()">
+          <span id="ckcoDatePrint" class="print-date-text"></span>
+        </div>
+      </div>
+    </div>
+    <div class="sig-card">
+      <div class="sig-top">Verified By (IMW)</div>
+      <div class="sig-date-row">
+        <div class="sig-date-lbl">Date :</div>
+        <div class="sig-date-inp">
+          <input type="date" id="imwDate" onchange="syncSigDates()">
+          <span id="imwDatePrint" class="print-date-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NUM_ROWS = 30;
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const GP_STORAGE_KEY = "WBBOCWWB_TAMLUK_SAVED_GP";
+
+// Date helpers (pure local dates, zero timezone drift)
+function parseISO(str) {
+  if (!str) return null;
+  const p = str.split("-").map(Number);
+  if (p.length !== 3 || isNaN(p[0])) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function fmtDMY(d, sep = "/") {
+  if (!d) return "";
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yy = d.getFullYear();
+  return `${dd}${sep}${mm}${sep}${yy}`;
+}
+function fmtDMY2(d, sep = ".") {
+  if (!d) return "";
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${dd}${sep}${mm}${sep}${yy}`;
+}
+function fmtMonYr(d, sep = "-") {
+  if (!d) return "";
+  return `${MONTHS_SHORT[d.getMonth()]}${sep}${String(d.getFullYear()).slice(-2)}`;
+}
+function eomonth(d, addMonths) {
+  return new Date(d.getFullYear(), d.getMonth() + addMonths + 1, 0);
+}
+function edate(d, addMonths) {
+  const targetM = d.getMonth() + addMonths;
+  const y = d.getFullYear() + Math.floor(targetM / 12);
+  const m = ((targetM % 12) + 12) % 12;
+  const maxDay = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(d.getDate(), maxDay));
+}
+function addDays(d, days) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+}
+function todayISO() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+}
+function diffYM(d1, d2) {
+  let y = d2.getFullYear() - d1.getFullYear();
+  let m = d2.getMonth() - d1.getMonth();
+  if (d2.getDate() < d1.getDate()) m--;
+  if (m < 0) { y--; m += 12; }
+  return { y, m };
+}
+
+// Build 30 receipt rows
+function buildRows() {
+  const tbody = document.getElementById("receiptBody");
+  tbody.innerHTML = "";
+  for (let i = 0; i < NUM_ROWS; i++) {
+    const tr = document.createElement("tr");
+    tr.id = `row_${i}`;
+    tr.className = "empty-row";
+    const feeCell = (i === 0)
+      ? `<td class="edit-cell"><input type="number" id="fee_${i}" min="0" oninput="recalculate()"></td>`
+      : `<td class="disabled-cell" title="রেজিস্ট্রেশন ফি কেবলমাত্র ১ম রো-তেই এন্ট্রি করা যাবে">—</td>`;
+
+    tr.innerHTML = `
+      <td class="sl-col">${i + 1}</td>
+      <td class="edit-cell"><input type="text" id="book_${i}" oninput="recalculate()"></td>
+      <td class="edit-cell"><input type="text" id="sl_${i}" oninput="recalculate()"></td>
+      <td class="edit-cell">
+        <input type="date" id="cdate_${i}" onchange="validateRowDate(${i})">
+        <span id="cdatePrint_${i}" class="print-date-text"></span>
+      </td>
+      ${feeCell}
+      <td class="edit-cell"><input type="number" id="sub_${i}" min="0" oninput="recalculate()"></td>
+      <td class="calc-cell" id="from_${i}"></td>
+      <td class="calc-cell" id="to_${i}"></td>
+      <td class="calc-cell" id="due_${i}"></td>
+      <td class="next-col" id="next_${i}"></td>
+      <td class="calc-cell" id="status_${i}"></td>
+      <td class="rem-col" id="rem_${i}"></td>
+      <td class="order-col" id="ord_${i}"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+// Strict Chronological Date Validation (Exact v22 rule)
+function validateRowDate(idx) {
+  const inp = document.getElementById(`cdate_${idx}`);
+  const dt = parseISO(inp.value);
+  if (!dt) { recalculate(); return; }
+
+  if (idx === 0) {
+    const regDt = parseISO(document.getElementById("regDate").value);
+    if (regDt && dt < regDt) {
+      alert(`ভুল তারিখ!\n১ম সংগ্রহের তারিখ রেজিস্ট্রেশন ডেট (${fmtDMY(regDt)})-এর আগের হতে পারবে না।`);
+      inp.value = "";
+      recalculate();
+      return;
+    }
+  } else {
+    let maxPrev = null;
+    for (let j = 0; j < idx; j++) {
+      const pd = parseISO(document.getElementById(`cdate_${j}`).value);
+      if (pd && (!maxPrev || pd > maxPrev)) maxPrev = pd;
+    }
+    if (maxPrev && dt < maxPrev) {
+      alert(`আপনি ডেটটা ভুল মারছেন!\nওপরের ঘরে ${fmtDMY(maxPrev)} তারিখ অলরেডি মারা আছে—অবশ্যই তার পরের (বা একই) ডেট এন্টার করুন।`);
+      inp.value = "";
+      recalculate();
+      return;
+    }
+  }
+  recalculate();
+}
+
+function saveGP() {
+  const val = document.getElementById("gpSelect").value;
+  try { localStorage.setItem(GP_STORAGE_KEY, val); } catch (e) {}
+}
+function loadGP() {
+  try {
+    const saved = localStorage.getItem(GP_STORAGE_KEY);
+    if (saved) document.getElementById("gpSelect").value = saved;
+  } catch (e) {}
+}
+
+function syncSigDates() {
+  ["sloDate", "ckcoDate", "imwDate"].forEach(id => {
+    const d = parseISO(document.getElementById(id).value);
+    document.getElementById(id + "Print").textContent = d ? fmtDMY(d) : "";
+  });
+}
+
+function toggleGuide() {
+  document.getElementById("guidePanel").classList.toggle("open");
+}
+
+function recalculate() {
+  const gp = document.getElementById("gpSelect").value.trim();
+  const wName = document.getElementById("workerName").value.trim();
+  const ssin = document.getElementById("ssinNo").value.trim();
+  const regNo = document.getElementById("regNo").value.trim();
+  const dob = parseISO(document.getElementById("dob").value);
+  const regDate = parseISO(document.getElementById("regDate").value);
+  const today = new Date();
+
+  document.getElementById("gpPrintVal").textContent = gp ? gp.toUpperCase() : "—";
+  document.getElementById("chkName").textContent = wName ? wName.toUpperCase() : "";
+  document.getElementById("chkSsin").textContent = ssin ? ssin.toUpperCase() : "";
+  document.getElementById("chkRegNo").textContent = regNo ? regNo.toUpperCase() : "";
+
+  document.getElementById("dobPrint").textContent = dob ? fmtDMY(dob) : "";
+  document.getElementById("regDatePrint").textContent = regDate ? fmtDMY(regDate) : "";
+
+  let sixtyDt = null;
+  if (dob) {
+    const age = diffYM(dob, today);
+    document.getElementById("chkDob").textContent = `${age.y} Yrs (Age)`;
+    sixtyDt = addDays(edate(dob, 720), -1);
+    document.getElementById("sixtyDate").textContent = fmtDMY(sixtyDt);
+    document.getElementById("chkSixty").textContent = (today >= sixtyDt) ? "✓ 60 Yrs Done" : "Below 60 Yrs";
+  } else {
+    document.getElementById("chkDob").textContent = "";
+    document.getElementById("sixtyDate").textContent = "—";
+    document.getElementById("chkSixty").textContent = "";
+  }
+
+  if (regDate) {
+    const dur = diffYM(regDate, today);
+    document.getElementById("chkRegDate").textContent = `${dur.y}Y ${dur.m}M`;
+  } else {
+    document.getElementById("chkRegDate").textContent = "";
+  }
+
+  // Mandatory fields check (6 fields: GP + Name + SSIN + RegNo + DOB + RegDate)
+  const filledMand = [gp, wName, ssin, regNo, dob, regDate].filter(Boolean).length;
+  const mEl = document.getElementById("mandatoryStatus");
+  if (filledMand === 6) {
+    mEl.className = "mandatory-status done";
+    mEl.textContent = "✓ All 6 Mandatory Fields Completed (GP সহ সব আবশ্যিক তথ্য পূরণ হয়েছে)";
+  } else {
+    mEl.className = "mandatory-status";
+    mEl.textContent = `⚠ ${6 - filledMand} Mandatory Field(s) Remaining (${6 - filledMand}টি ঘর এখনো ফাঁকা)`;
+  }
+
+  // Process 30 Receipt Rows
+  const MAR31_2013 = new Date(2013, 2, 31);
+  const MAR01_2013 = new Date(2013, 2, 1);
+  const MAR31_2014 = new Date(2014, 2, 31);
+  const OCT17_2023 = new Date(2023, 9, 17);
+  const JUL08_2024 = new Date(2024, 6, 8);
+  const DEC16_2024 = new Date(2024, 11, 16);
+
+  let prevTo = null, prevColl = null;
+  let defCount = 0, receiptCount = 0;
+  let totFee = 0, totSub = 0, totExcess = 0, excessCount = 0;
+  let maxTo = null;
+  const rowsData = [];
+  const excessDates = [];
+  let def1Info = null, def2Info = null;
+
+  for (let i = 0; i < NUM_ROWS; i++) {
+    const tr = document.getElementById(`row_${i}`);
+    const book = document.getElementById(`book_${i}`).value.trim();
+    const sl = document.getElementById(`sl_${i}`).value.trim();
+    const cdt = parseISO(document.getElementById(`cdate_${i}`).value);
+    const fee = (i === 0) ? (parseFloat(document.getElementById(`fee_${i}`).value) || 0) : 0;
+    const sub = parseFloat(document.getElementById(`sub_${i}`).value) || 0;
+
+    document.getElementById(`cdatePrint_${i}`).textContent = cdt ? fmtDMY(cdt) : "";
+    const isFilled = Boolean(book || sl || cdt || fee > 0 || sub > 0);
+    tr.className = isFilled ? "" : "empty-row";
+
+    totFee += fee;
+    totSub += sub;
+
+    // From Date (G)
+    let fromDt = null;
+    if (sub > 0) {
+      if (i === 0 && regDate) fromDt = new Date(regDate.getFullYear(), regDate.getMonth(), 1);
+      else if (i > 0 && prevTo) fromDt = addDays(prevTo, 1);
+    }
+
+    // To Date (H) — exact v14/v22 logic
+    let toDt = null;
+    if (fromDt) {
+      if (cdt && cdt <= MAR31_2013) {
+        toDt = eomonth(fromDt, Math.max(1, Math.floor(sub / 20)) - 1);
+      } else if (fromDt <= MAR01_2013) {
+        const mPre = (2013 - fromDt.getFullYear()) * 12 + (3 - (fromDt.getMonth() + 1)) + 1;
+        if (sub <= mPre * 20) {
+          toDt = eomonth(fromDt, Math.max(1, Math.floor(sub / 20)) - 1);
+        } else {
+          const remMonths = Math.max(1, Math.round(((sub - mPre * 20) / 30) * 12));
+          toDt = eomonth(fromDt, mPre + remMonths - 1);
+        }
+      } else {
+        const mos = Math.max(1, Math.round((sub / 30) * 12));
+        toDt = eomonth(fromDt, mos - 1);
+      }
+    }
+
+    // Due Date (I)
+    let dueDt = null;
+    if (fromDt && toDt) {
+      const baseDt = (i === 0) ? regDate : prevColl;
+      if (toDt <= MAR31_2013 || (cdt && cdt <= MAR31_2013)) {
+        if (baseDt) {
+          const plus12 = edate(baseDt, 12);
+          dueDt = (plus12 < MAR31_2013) ? plus12 : MAR31_2013;
+        }
+      } else if (fromDt <= MAR31_2013) {
+        dueDt = MAR31_2014;
+      } else {
+        dueDt = eomonth(fromDt, 11);
+      }
+    }
+
+    // Next Coll. Within (J — Screen only)
+    let nextTxt = "";
+    if (cdt && toDt) {
+      if (sixtyDt && toDt >= sixtyDt) {
+        nextTxt = "60 Yrs Completed";
+      } else {
+        const nextStart = addDays(toDt, 1);
+        if (nextStart <= MAR31_2013) {
+          const lim = edate(cdt, 12);
+          const cap = (lim < MAR31_2013) ? lim : MAR31_2013;
+          nextTxt = `${fmtDMY2(cdt, "/")} to ${fmtDMY2(cap, "/")}`;
+        } else {
+          nextTxt = `${fmtDMY2(nextStart, "/")} to ${fmtDMY2(eomonth(nextStart, 11), "/")}`;
+        }
+      }
+    }
+
+    // Status (K)
+    let statusTxt = "", isDefault = false, isExcess = false;
+    if (cdt && dueDt) {
+      receiptCount++;
+      if (cdt > dueDt) {
+        defCount++;
+        isDefault = true;
+        statusTxt = (defCount > 2) ? `Default ${defCount} (REJECTED)` : `Default ${defCount}`;
+        if (defCount === 1) def1Info = { cdt, fromDt, toDt };
+        if (defCount === 2) def2Info = { cdt, fromDt, toDt };
+      } else {
+        statusTxt = "OK (On Time)";
+      }
+      if (sixtyDt && fromDt && fromDt > sixtyDt) {
+        isExcess = true;
+        statusTxt += " | Excess";
+        totExcess += sub;
+        excessCount++;
+        excessDates.push(fmtDMY2(cdt, "."));
+      }
+    }
+
+    // Order Reference Note (Non-Printing)
+    let ordTxt = "";
+    if (cdt) {
+      if (cdt <= MAR31_2013) ordTxt = "০১/০৪/২০১৩ পূর্বের নিয়ম: ₹২০/মাস (Memo 823)";
+      else if (cdt >= DEC16_2024) ordTxt = "১৬/১২/২৪ থেকে অনলাইন বাধ্যতামূলক; অফলাইন বন্ধ (Memo 111 ও 823)";
+      else if ((cdt >= OCT17_2023 && cdt <= JUL08_2024) || (dueDt && dueDt >= OCT17_2023 && dueDt <= JUL08_2024))
+        ordTxt = "e-District বন্ধ (17/10/23–08/07/24): অফলাইন রিস্টোর প্রযোজ্য (Memo 773 ও Order 81/GL/LC)";
+      else if (cdt > JUL08_2024) ordTxt = "সাময়িক অফলাইন রিনিউয়াল সময়কাল (Order 81/GL/LC)";
+      else ordTxt = "০১/০৪/২০১৩ পরবর্তী নিয়ম: ₹৩০/বছর — পূর্ণ ১২ মাস";
+    }
+
+    document.getElementById(`from_${i}`).textContent = fromDt ? fmtMonYr(fromDt) : "";
+    document.getElementById(`to_${i}`).textContent = toDt ? fmtMonYr(toDt) : "";
+    document.getElementById(`due_${i}`).textContent = dueDt ? fmtDMY(dueDt) : "";
+    document.getElementById(`next_${i}`).textContent = nextTxt;
+    document.getElementById(`ord_${i}`).textContent = ordTxt;
+
+    const stCell = document.getElementById(`status_${i}`);
+    stCell.textContent = statusTxt;
+    stCell.className = "calc-cell";
+    if (statusTxt.includes("REJECTED")) stCell.classList.add("st-rej");
+    else if (isExcess) stCell.classList.add("st-exc");
+    else if (isDefault) stCell.classList.add("st-def");
+    else if (statusTxt.includes("OK")) stCell.classList.add("st-ok");
+
+    if (isExcess) tr.classList.add("excess-row");
+
+    if (toDt && (!maxTo || toDt > maxTo)) maxTo = toDt;
+    if (toDt) prevTo = toDt;
+    if (cdt) prevColl = cdt;
+
+    rowsData.push({ i, statusTxt, isDefault, isExcess, cdt, fromDt, toDt });
+  }
+
+  // Second pass for Officer Remarks (needs total defCount)
+  for (const r of rowsData) {
+    let remTxt = "";
+    if (r.statusTxt) {
+      if (defCount > 2 && r.isDefault) remTxt = "Rejected (>2 Defaults) — No Condonation";
+      else if (r.isExcess) remTxt = "Condonation Required";
+      else if (r.isDefault) remTxt = `Delay Condonation Required (Dt. ${fmtDMY2(r.cdt, ".")}, from ${fmtMonYr(r.fromDt, " ")} to ${fmtMonYr(r.toDt, " ")})`;
+    }
+    document.getElementById(`rem_${r.i}`).textContent = remTxt;
+  }
+
+  // Update Top Status Banner
+  const topEl = document.getElementById("topStatus");
+  topEl.className = "status-value";
+  if (receiptCount === 0) {
+    topEl.textContent = "⏳ PENDING — পাসবুকের রসিদ এন্ট্রি করুন (সর্বোচ্চ ২টি ডিফল্ট গ্রহণযোগ্য)";
+  } else if (defCount > 2) {
+    topEl.classList.add("rejected");
+    topEl.textContent = `❌ PENSION REJECTED / CANCELLED — দুবারের বেশি ডিফল্টার (${defCount} Defaults Detected)`;
+  } else if (defCount === 0) {
+    topEl.classList.add("eligible");
+    topEl.textContent = "✓ ELIGIBLE FOR PENSION — কোনো ডিফল্ট নেই (0 Defaults)";
+  } else {
+    topEl.classList.add("eligible");
+    topEl.textContent = `✓ ELIGIBLE FOR PENSION (≤2 Defaults) — ${defCount} Default(s) Detected (নিয়ম অনুযায়ী চলবে)`;
+  }
+
+  // Totals & Excess Summary
+  document.getElementById("totFee").textContent = `₹${totFee.toLocaleString("en-IN")}`;
+  document.getElementById("totSub").textContent = `₹${totSub.toLocaleString("en-IN")}`;
+  document.getElementById("totGrand").textContent = `Grand: ₹${(totFee + totSub).toLocaleString("en-IN")}`;
+  document.getElementById("totPaidUpto").textContent = maxTo ? `Paid UpTo: ${fmtMonYr(maxTo)}` : "-";
+  document.getElementById("totDefaults").textContent = `Total Defaults: ${defCount} (Max Allowed: 2)`;
+  document.getElementById("totExcess").textContent = `₹${totExcess.toLocaleString("en-IN")}`;
+  document.getElementById("excessMsg").textContent = (totExcess > 0)
+    ? `⚠ Excess Amount: ₹${totExcess.toLocaleString("en-IN")} (${excessCount} Entry/Entries) — Condonation Required`
+    : "✓ No Excess Payment (₹0)";
+
+  // Official Auto-Plotted Stamps
+  const sRow = document.getElementById("stampsRow");
+  const sDef1 = document.getElementById("stampDef1");
+  const sDef2 = document.getElementById("stampDef2");
+  const sExc  = document.getElementById("stampExcess");
+
+  let anyStamp = false;
+  if (defCount >= 1 && defCount <= 2 && def1Info) {
+    sDef1.style.display = "block";
+    sDef1.innerHTML = `Renewal delay is hereby condoned.<br>Registration restored on ${fmtDMY2(def1Info.cdt, ".")} for<br>the defaulting period from ${fmtMonYr(def1Info.fromDt, " ")} to ${fmtMonYr(def1Info.toDt, " ")}.`;
+    anyStamp = true;
+  } else { sDef1.style.display = "none"; }
+
+  if (defCount === 2 && def2Info) {
+    sDef2.style.display = "block";
+    sDef2.innerHTML = `Renewal delay is hereby condoned.<br>Registration restored on ${fmtDMY2(def2Info.cdt, ".")} for<br>the defaulting period from ${fmtMonYr(def2Info.fromDt, " ")} to ${fmtMonYr(def2Info.toDt, " ")}.`;
+    anyStamp = true;
+  } else { sDef2.style.display = "none"; }
+
+  if (excessDates.length > 0) {
+    sExc.style.display = "block";
+    sExc.innerHTML = `Excess payment made on ${excessDates.join(" & ")} is<br>unintentional. This excess payment<br>may be condoned.`;
+    anyStamp = true;
+  } else { sExc.style.display = "none"; }
+
+  sRow.className = anyStamp ? "stamps-row" : "stamps-row hidden";
+}
+
+function printOrPDF() {
+  const wName = (document.getElementById("workerName").value.trim() || "Worker").toUpperCase();
+  const gp = document.getElementById("gpSelect").value.trim().toUpperCase();
+  const origTitle = document.title;
+  document.title = gp ? `${wName} - ${gp}` : wName;
+  syncSigDates();
+  window.print();
+  setTimeout(() => { document.title = origTitle; }, 1000);
+}
+
+function clearForm() {
+  const ok = confirm(
+    "আপনি কি আপনার সিদ্ধান্তে নিশ্চিত?\n\n" +
+    "আপনি কি এই ডেটাগুলো পুরোপুরি মুছে (ক্লিয়ার করে) আবার নতুন একটি এন্ট্রি করতে চাচ্ছেন?\n" +
+    "'OK' ক্লিক করলে বর্তমান এন্ট্রি মুছে যাবে (তবে ওপরে সিলেক্ট করা গ্রাম পঞ্চায়েতের নাম সেভ থাকবে)।"
+  );
+  if (!ok) return;
+
+  // NOTE: GP (#gpSelect) is intentionally NOT cleared!
+  ["workerName", "ssinNo", "regNo", "dob", "regDate", "ckcoDate", "imwDate"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("sloDate").value = todayISO();
+
+  for (let i = 0; i < NUM_ROWS; i++) {
+    document.getElementById(`book_${i}`).value = "";
+    document.getElementById(`sl_${i}`).value = "";
+    document.getElementById(`cdate_${i}`).value = "";
+    if (i === 0) document.getElementById(`fee_${i}`).value = "";
+    document.getElementById(`sub_${i}`).value = "";
+  }
+  syncSigDates();
+  recalculate();
+  document.getElementById("workerName").focus();
+}
+
+function loadSample() {
+  document.getElementById("gpSelect").value = "Anantapur-I";
+  saveGP();
+  document.getElementById("workerName").value = "Sample Construction Worker";
+  document.getElementById("ssinNo").value = "190123456789";
+  document.getElementById("regNo").value = "wb/tml/cp/123456";
+  document.getElementById("dob").value = "1960-01-01";
+  document.getElementById("regDate").value = "2011-12-22";
+
+  for (let i = 0; i < NUM_ROWS; i++) {
+    document.getElementById(`book_${i}`).value = "";
+    document.getElementById(`sl_${i}`).value = "";
+    document.getElementById(`cdate_${i}`).value = "";
+    if (i === 0) document.getElementById(`fee_${i}`).value = "";
+    document.getElementById(`sub_${i}`).value = "";
+  }
+  const sample = [
+    ["3488","341","2011-12-22",20,60],
+    ["6839","393","2012-03-20",null,60],
+    ["6614","150","2012-07-03",null,60],
+    ["0042","073","2013-01-15",null,120],
+    ["45","140","2013-04-08",null,50],
+    ["9157","46","2015-04-20",null,30],
+    ["9157","46","2015-04-20",null,30],
+    ["1778","176","2016-05-19",null,30],
+    ["1770","378","2017-06-18",null,30],
+    ["1376","217","2018-04-06",null,30]
+  ];
+  sample.forEach((r, idx) => {
+    document.getElementById(`book_${idx}`).value = r[0];
+    document.getElementById(`sl_${idx}`).value = r[1];
+    document.getElementById(`cdate_${idx}`).value = r[2];
+    if (idx === 0 && r[3] !== null) document.getElementById(`fee_${idx}`).value = r[3];
+    document.getElementById(`sub_${idx}`).value = r[4];
+  });
+  recalculate();
+}
+
+// Initialize on load
+buildRows();
+loadGP();
+document.getElementById("sloDate").value = todayISO();
+syncSigDates();
+recalculate();
+</script>
+</body>
+</html>
