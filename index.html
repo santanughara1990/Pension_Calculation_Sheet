@@ -734,7 +734,7 @@ function buildRows() {
 
 // Date Validation on Tab/Blur:
 // - 1st Receipt (idx === 0): Full date (DD/MM/YYYY) >= Registration Date
-// - Subsequent Receipts (idx > 0): Day & Month unrestricted; ONLY Year >= previous row's Year
+// - Subsequent Receipts (idx > 0): Full date (DD/MM/YYYY) >= previous row's date
 function validateRowDate(idx) {
   const inp = document.getElementById(`cdate_${idx}`);
   const dt = parseISO(inp.value);
@@ -743,21 +743,21 @@ function validateRowDate(idx) {
   if (idx === 0) {
     const regDt = parseISO(document.getElementById("regDate").value);
     if (regDt && dt < regDt) {
-      alert(`ভুল তারিখ!\n১ম সংগ্রহের তারিখ রেজিস্ট্রেশন ডেট (${fmtDMY(regDt)})-এর আগের হতে পারবে না।`);
+      alert(`ভুল তারিখ!\n১ম সংগ্রহের তারিখ রেজিস্ট্রেশন ডেট (${fmtDMY(regDt)})-এর সমান বা তার পরের তারিখ হতে হবে।`);
       inp.value = "";
       recalculate();
       return;
     }
   } else {
-    let maxPrevYear = null;
+    let maxPrevDate = null;
     for (let j = 0; j < idx; j++) {
       const pd = parseISO(document.getElementById(`cdate_${j}`).value);
-      if (pd && (maxPrevYear === null || pd.getFullYear() > maxPrevYear)) {
-        maxPrevYear = pd.getFullYear();
+      if (pd && (!maxPrevDate || pd > maxPrevDate)) {
+        maxPrevDate = pd;
       }
     }
-    if (maxPrevYear !== null && dt.getFullYear() < maxPrevYear) {
-      alert(`ভুল সাল (Year Error)!\nওপরের ঘরে ${maxPrevYear} সাল অলরেডি মারা আছে—অবশ্যই ${maxPrevYear} বা তার পরের সাল এন্টার করুন।`);
+    if (maxPrevDate && dt < maxPrevDate) {
+      alert(`ভুল তারিখ!\nওপরের ঘরে ${fmtDMY(maxPrevDate)} তারিখ অলরেডি মারা আছে—অবশ্যই ${fmtDMY(maxPrevDate)} অথবা তার পরের তারিখ এন্টার করুন।`);
       inp.value = "";
       recalculate();
       return;
