@@ -69,6 +69,7 @@
   }
   .btn:hover { opacity: 0.92; }
   .btn:active { transform: scale(0.98); }
+  .btn-entry { background: linear-gradient(135deg, #16A34A, #0D9488); color: #FFF; box-shadow: 0 2px 5px rgba(22,163,74,0.35); }
   .btn-pdf { background: #B91C1C; color: #FFF; }
   .btn-print { background: #1D4ED8; color: #FFF; }
   .btn-clear { background: #B45309; color: #FFF; }
@@ -412,6 +413,7 @@
 <!-- ==================== NON-PRINTING ACTION TOOLBAR ==================== -->
 <div class="toolbar no-print">
   <div class="toolbar-left">
+    <button class="btn btn-entry" onclick="clearForm()">📝 এন্ট্রি শিট (নতুন এন্ট্রি)</button>
     <button class="btn btn-pdf" onclick="printOrPDF()">📄 Save Clean PDF / Print</button>
     <button class="btn btn-clear" onclick="clearForm()">🧹 Clear Form (নতুন এন্ট্রি)</button>
     <button class="btn btn-sample" onclick="loadSample()">📋 Load Sample Data</button>
@@ -715,7 +717,7 @@ function buildRows() {
       <td class="edit-cell"><input type="text" id="book_${i}" oninput="recalculate()"></td>
       <td class="edit-cell"><input type="text" id="sl_${i}" oninput="recalculate()"></td>
       <td class="edit-cell">
-        <input type="date" id="cdate_${i}" onchange="recalculate()" onblur="validateRowDate(${i})">
+        <input type="date" id="cdate_${i}" onchange="recalculate()" onblur="validateRowDate(${i})" onkeydown="if(event.key==='Enter'){validateRowDate(${i});}">
         <span id="cdatePrint_${i}" class="print-date-text"></span>
       </td>
       ${feeCell}
@@ -737,29 +739,34 @@ function buildRows() {
 // - Subsequent Receipts (idx > 0): Full date (DD/MM/YYYY) >= previous row's date
 function validateRowDate(idx) {
   const inp = document.getElementById(`cdate_${idx}`);
-  const dt = parseISO(inp.value);
+  const rawVal = inp.value;
+  if (!rawVal || rawVal.length < 10) { recalculate(); return; }
+  const dt = parseISO(rawVal);
   if (!dt) { recalculate(); return; }
 
   if (idx === 0) {
-    const regDt = parseISO(document.getElementById("regDate").value);
-    if (regDt && dt < regDt) {
-      alert(`ভুল তারিখ!\n১ম সংগ্রহের তারিখ রেজিস্ট্রেশন ডেট (${fmtDMY(regDt)})-এর সমান বা তার পরের তারিখ হতে হবে।`);
+    const regRaw = document.getElementById("regDate").value;
+    const regDt = parseISO(regRaw);
+    if (regDt && dt.getTime() < regDt.getTime()) {
       inp.value = "";
       recalculate();
+      alert(`ভুল তারিখ!\n১ম সংগ্রহের তারিখ রেজিস্ট্রেশন ডেট (${fmtDMY(regDt)})-এর সমান বা তার পরের তারিখ হতে হবে।`);
+      setTimeout(() => inp.focus(), 10);
       return;
     }
   } else {
     let maxPrevDate = null;
     for (let j = 0; j < idx; j++) {
       const pd = parseISO(document.getElementById(`cdate_${j}`).value);
-      if (pd && (!maxPrevDate || pd > maxPrevDate)) {
+      if (pd && (!maxPrevDate || pd.getTime() > maxPrevDate.getTime())) {
         maxPrevDate = pd;
       }
     }
-    if (maxPrevDate && dt < maxPrevDate) {
-      alert(`ভুল তারিখ!\nওপরের ঘরে ${fmtDMY(maxPrevDate)} তারিখ অলরেডি মারা আছে—অবশ্যই ${fmtDMY(maxPrevDate)} অথবা তার পরের তারিখ এন্টার করুন।`);
+    if (maxPrevDate && dt.getTime() < maxPrevDate.getTime()) {
       inp.value = "";
       recalculate();
+      alert(`ভুল তারিখ!\nআগের রো-তে ${fmtDMY(maxPrevDate)} তারিখ অলরেডি মারা আছে—অবশ্যই ${fmtDMY(maxPrevDate)} অথবা তার পরের তারিখ এন্টার করুন।`);
+      setTimeout(() => inp.focus(), 10);
       return;
     }
   }
@@ -978,6 +985,13 @@ function recalculate() {
     if (toDt && (!maxTo || toDt > maxTo)) maxTo = toDt;
     if (toDt) prevTo = toDt;
     if (cdt) prevColl = cdt;
+    // Dynamically set min date for next row's calendar picker
+    if (i === 0 && regDate) {
+      document.getElementById("cdate_0").min = document.getElementById("regDate").value;
+    }
+    if (i + 1 < NUM_ROWS && cdt) {
+      document.getElementById(`cdate_${i + 1}`).min = document.getElementById(`cdate_${i}`).value;
+    }
 
     rowsData.push({ i, statusTxt, isDefault, isExcess, cdt, fromDt, toDt });
   }
