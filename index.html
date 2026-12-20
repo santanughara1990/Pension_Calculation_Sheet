@@ -708,6 +708,8 @@
 const NUM_ROWS = 30;
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const GP_STORAGE_KEY = "WBBOCWWB_TAMLUK_SAVED_GP";
+// নিচে আপনার Google Apps Script Web App URL-টি বসান (কোটেশনের ভেতর):
+const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbypNbidP_T45PpJc780_UpbxswFjXlUGOEnDg0kIa8-560xG97JwXwdJl-Vqyokq4NW/exec";
 
 // Date helpers (pure local dates, zero timezone drift)
 function parseISO(str) {
@@ -1205,6 +1207,8 @@ window.addEventListener("keydown", (e) => {
       alert("আপনি গ্রাম পঞ্চায়েত (GP) সিলেক্ট করেননি!\nঅনুগ্রহ করে ওপরে ডানদিকে গ্রাম পঞ্চায়েতের নাম সিলেক্ট করে তারপর প্রিন্ট বা PDF সেভ করুন।\n(আপনার এন্ট্রি করা সমস্ত ডেটা অক্ষুণ্ণ থাকবে।)");
       gpEl.scrollIntoView({ behavior: "smooth", block: "center" });
       gpEl.focus();
+    } else {
+      sendToGoogleSheet();
     }
   }
 });
@@ -1219,6 +1223,36 @@ window.addEventListener("afterprint", () => {
   document.title = ORIGINAL_DOC_TITLE;
 });
 
+function sendToGoogleSheet() {
+  if (!GOOGLE_SHEET_WEBHOOK_URL || GOOGLE_SHEET_WEBHOOK_URL.includes("PASTE_YOUR_GOOGLE")) return;
+  const payload = {
+    gp: document.getElementById("gpSelect").value.trim(),
+    workerName: document.getElementById("workerName").value.trim().toUpperCase(),
+    ssinNo: document.getElementById("ssinNo").value.trim().toUpperCase(),
+    regNo: document.getElementById("regNo").value.trim().toUpperCase(),
+    dob: document.getElementById("dob").value.trim(),
+    sixtyDate: document.getElementById("sixtyDate").textContent.trim(),
+    regDate: document.getElementById("regDate").value.trim(),
+    totFee: document.getElementById("totFee").textContent.trim(),
+    totSub: document.getElementById("totSub").textContent.trim(),
+    totGrand: document.getElementById("totGrand").textContent.replace("Grand:", "").trim(),
+    paidUpto: document.getElementById("totPaidUpto").textContent.replace("Paid UpTo:", "").trim(),
+    totDefaults: document.getElementById("totDefaults").textContent.trim(),
+    totExcess: document.getElementById("totExcess").textContent.trim(),
+    pensionStatus: document.getElementById("topStatus").textContent.trim(),
+    sloDate: document.getElementById("sloDate").value.trim()
+  };
+  if (!payload.workerName && !payload.ssinNo && !payload.regNo) return;
+  try {
+    fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 function printOrPDF() {
   const gpEl = document.getElementById("gpSelect");
   if (!gpEl.value.trim()) {
@@ -1227,6 +1261,7 @@ function printOrPDF() {
     gpEl.focus();
     return;
   }
+  sendToGoogleSheet();
   setPdfFilenameTitle();
   syncSigDates();
   applyAutoPrintZoom();
@@ -1305,5 +1340,5 @@ syncSigDates();
 recalculate();
 </script>
 </body>
-<!-- v24-gp-mandatory-print -->
+<!-- v25-final-live-url -->
 </html>
