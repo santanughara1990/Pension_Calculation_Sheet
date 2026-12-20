@@ -715,7 +715,7 @@ function buildRows() {
       <td class="edit-cell"><input type="text" id="book_${i}" oninput="recalculate()"></td>
       <td class="edit-cell"><input type="text" id="sl_${i}" oninput="recalculate()"></td>
       <td class="edit-cell">
-        <input type="date" id="cdate_${i}" onchange="validateRowDate(${i})">
+        <input type="date" id="cdate_${i}" onchange="recalculate()" onblur="validateRowDate(${i})">
         <span id="cdatePrint_${i}" class="print-date-text"></span>
       </td>
       ${feeCell}
@@ -732,7 +732,9 @@ function buildRows() {
   }
 }
 
-// Strict Chronological Date Validation (Exact v22 rule)
+// Date Validation on Tab/Blur:
+// - 1st Receipt (idx === 0): Full date (DD/MM/YYYY) >= Registration Date
+// - Subsequent Receipts (idx > 0): Day & Month unrestricted; ONLY Year >= previous row's Year
 function validateRowDate(idx) {
   const inp = document.getElementById(`cdate_${idx}`);
   const dt = parseISO(inp.value);
@@ -747,13 +749,15 @@ function validateRowDate(idx) {
       return;
     }
   } else {
-    let maxPrev = null;
+    let maxPrevYear = null;
     for (let j = 0; j < idx; j++) {
       const pd = parseISO(document.getElementById(`cdate_${j}`).value);
-      if (pd && (!maxPrev || pd > maxPrev)) maxPrev = pd;
+      if (pd && (maxPrevYear === null || pd.getFullYear() > maxPrevYear)) {
+        maxPrevYear = pd.getFullYear();
+      }
     }
-    if (maxPrev && dt < maxPrev) {
-      alert(`আপনি ডেটটা ভুল মারছেন!\nওপরের ঘরে ${fmtDMY(maxPrev)} তারিখ অলরেডি মারা আছে—অবশ্যই তার পরের (বা একই) ডেট এন্টার করুন।`);
+    if (maxPrevYear !== null && dt.getFullYear() < maxPrevYear) {
+      alert(`ভুল সাল (Year Error)!\nওপরের ঘরে ${maxPrevYear} সাল অলরেডি মারা আছে—অবশ্যই ${maxPrevYear} বা তার পরের সাল এন্টার করুন।`);
       inp.value = "";
       recalculate();
       return;
