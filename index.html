@@ -959,11 +959,31 @@ function recalculate() {
     document.getElementById("chkSixty").textContent = "";
   }
 
+  let lessThanFiveYrs = false;
+  let memDur60Text = "";
+  const chkRegEl = document.getElementById("chkRegDate");
+  chkRegEl.style.color = "";
+  chkRegEl.style.background = "";
   if (regDate) {
     const dur = diffYM(regDate, today);
-    document.getElementById("chkRegDate").innerHTML = `<span class="screen-only">${dur.y}Y ${dur.m}M</span><span class="print-only">${fmtDMY(regDate)} &nbsp;(${dur.y}Y ${dur.m}M)</span>`;
+    if (sixtyDt) {
+      // Net 5 full years inclusive: e.g. 01/01/2015 to 31/12/2019
+      const minFiveYrEnd = addDays(edate(regDate, 60), -1);
+      if (sixtyDt.getTime() < minFiveYrEnd.getTime()) {
+        lessThanFiveYrs = true;
+        const d60 = (sixtyDt >= regDate) ? diffYM(regDate, addDays(sixtyDt, 1)) : { y: 0, m: 0 };
+        memDur60Text = `${d60.y}Y ${d60.m}M (<5 Yrs ❌)`;
+        chkRegEl.innerHTML = `<span class="screen-only" style="color:#991B1B;">❌ ${memDur60Text}</span><span class="print-only" style="color:#991B1B;">${fmtDMY(regDate)} &nbsp;(❌ ${memDur60Text})</span>`;
+      } else {
+        const d60 = diffYM(regDate, addDays(sixtyDt, 1));
+        memDur60Text = `${d60.y}Y ${d60.m}M (≥5 Yrs ✓)`;
+        chkRegEl.innerHTML = `<span class="screen-only" style="color:#166534;">✓ ${d60.y}Y ${d60.m}M (≥5 Yrs)</span><span class="print-only">${fmtDMY(regDate)} &nbsp;(✓ ${d60.y}Y ${d60.m}M)</span>`;
+      }
+    } else {
+      chkRegEl.innerHTML = `<span class="screen-only">${dur.y}Y ${dur.m}M</span><span class="print-only">${fmtDMY(regDate)} &nbsp;(${dur.y}Y ${dur.m}M)</span>`;
+    }
   } else {
-    document.getElementById("chkRegDate").textContent = "";
+    chkRegEl.textContent = "";
   }
 
   // Mandatory fields check (6 fields: GP + Name + SSIN + RegNo + DOB + RegDate)
@@ -1160,20 +1180,20 @@ function recalculate() {
     sfMsg.textContent = "—";
   }
 
-  // Update Top Status Banner (Less Payment => Always REJECTED / NOT ELIGIBLE)
+  // Update Top Status Banner (Net <5 Yrs OR >2 Defaults OR Less Payment => REJECTED / NOT ELIGIBLE)
   const topEl = document.getElementById("topStatus");
   topEl.className = "status-value";
-  if (receiptCount === 0) {
+  const rejectReasons = [];
+  if (lessThanFiveYrs) rejectReasons.push("৫ বছর পূর্ণ হয়নি (<5 Yrs Membership till 60 Yrs)");
+  if (defCount > 2) rejectReasons.push(`দুবারের বেশি ডিফল্টার (${defCount} Defaults)`);
+  if (hasShortfall) rejectReasons.push(`Less Payment / Shortfall (${shortMonths} Months Short)`);
+
+  const isRejected = rejectReasons.length > 0;
+  if (isRejected) {
+    topEl.classList.add("rejected");
+    topEl.textContent = `❌ PENSION REJECTED / NOT ELIGIBLE — ${rejectReasons.join(" | ")}`;
+  } else if (receiptCount === 0) {
     topEl.textContent = "⏳ PENDING — পাসবুকের রসিদ এন্ট্রি করুন (সর্বোচ্চ ২টি ডিফল্ট গ্রহণযোগ্য)";
-  } else if (defCount > 2 && hasShortfall) {
-    topEl.classList.add("rejected");
-    topEl.textContent = `❌ PENSION REJECTED / CANCELLED — >2 Defaults (${defCount} Defaults) & Less Payment (${shortMonths} Months Short)`;
-  } else if (defCount > 2) {
-    topEl.classList.add("rejected");
-    topEl.textContent = `❌ PENSION REJECTED / CANCELLED — দুবারের বেশি ডিফল্টার (${defCount} Defaults Detected)`;
-  } else if (hasShortfall) {
-    topEl.classList.add("rejected");
-    topEl.textContent = `❌ PENSION REJECTED / NOT ELIGIBLE — Less Payment / Shortfall (${shortMonths} Months Short — ৬০ বছর পূর্তি পর্যন্ত টাকা কম জমা)`;
   } else if (defCount === 0) {
     topEl.classList.add("eligible");
     topEl.textContent = "✓ ELIGIBLE FOR PENSION — কোনো ডিফল্ট নেই (0 Defaults)";
@@ -1193,26 +1213,26 @@ function recalculate() {
     ? `⚠ Excess Amount: ₹${totExcess.toLocaleString("en-IN")} (${excessCount} Entry/Entries) — Condonation Required`
     : "✓ No Excess Payment (₹0)";
 
-  // Official Auto-Plotted Stamps (Suppressed if Less Payment / Rejected)
+  // Official Auto-Plotted Stamps (Suppressed if Rejected for any reason)
   const sRow = document.getElementById("stampsRow");
   const sDef1 = document.getElementById("stampDef1");
   const sDef2 = document.getElementById("stampDef2");
   const sExc  = document.getElementById("stampExcess");
 
   let anyStamp = false;
-  if (!hasShortfall && defCount >= 1 && defCount <= 2 && def1Info) {
+  if (!isRejected && defCount >= 1 && defCount <= 2 && def1Info) {
     sDef1.style.display = "block";
     sDef1.innerHTML = `Renewal delay is hereby condoned.<br>Registration restored on ${fmtDMY2(def1Info.cdt, ".")} for<br>the defaulting period from ${fmtMonYr(def1Info.fromDt, " ")} to ${fmtMonYr(def1Info.toDt, " ")}.`;
     anyStamp = true;
   } else { sDef1.style.display = "none"; }
 
-  if (!hasShortfall && defCount === 2 && def2Info) {
+  if (!isRejected && defCount === 2 && def2Info) {
     sDef2.style.display = "block";
     sDef2.innerHTML = `Renewal delay is hereby condoned.<br>Registration restored on ${fmtDMY2(def2Info.cdt, ".")} for<br>the defaulting period from ${fmtMonYr(def2Info.fromDt, " ")} to ${fmtMonYr(def2Info.toDt, " ")}.`;
     anyStamp = true;
   } else { sDef2.style.display = "none"; }
 
-  if (!hasShortfall && excessDates.length > 0) {
+  if (!isRejected && excessDates.length > 0) {
     sExc.style.display = "block";
     sExc.innerHTML = `Excess payment made on ${excessDates.join(" & ")} is<br>unintentional. This excess payment<br>may be condoned.`;
     anyStamp = true;
@@ -1389,5 +1409,5 @@ syncSigDates();
 recalculate();
 </script>
 </body>
-<!-- v26-less-payment-rejected -->
+<!-- v27-net-5yr-rule -->
 </html>
