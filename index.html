@@ -371,40 +371,99 @@
     gap: 20px;
   }
 
-  /* Print-only Date Span */
-  .print-date-text { display: none; }
+  /* Print-only / Screen-only Helpers */
+  .print-date-text, .print-only { display: none; }
+  .screen-only { display: inline; }
 
-  /* ==================== CLEAN A4 PORTRAIT PRINT / PDF STYLES ==================== */
+  /* ==================== CLEAN COMPACT 1-PAGE A4 PORTRAIT PRINT / PDF STYLES ==================== */
   @page {
     size: A4 portrait;
-    margin: 7mm;
+    margin: 5mm 6mm;
   }
   @media print {
-    body { background: #FFFFFF; padding: 0; font-size: 11px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body {
+      background: #FFFFFF;
+      padding: 0;
+      margin: 0;
+      font-size: 9.5px;
+      line-height: 1.22;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .no-print, .toolbar, .guide-panel, .mandatory-status, .rule-strip,
+    .screen-only,
+    .sec1-table th.inp-col, .sec1-table td.inp,
     .sec1-table th.note-col, .sec1-table td.note,
     .sec2-table th.next-col, .sec2-table td.next-col,
     .sec2-table th.order-col, .sec2-table td.order-col {
       display: none !important;
     }
-    .sheet-wrap { border: none; box-shadow: none; padding: 0; max-width: 100%; }
-    .gp-box select { display: none !important; }
-    .gp-print-val { display: inline !important; }
+    .print-only { display: inline !important; }
+    .sheet-wrap {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+      width: 100%;
+      zoom: var(--print-zoom, 1);
+    }
+    .title-banner { padding: 4px 6px; }
+    .title-banner h1 { font-size: 14px; }
+    .title-banner p { font-size: 10.5px; }
 
-    .sec1-table td.inp { background: #FFFFFF !important; border-color: #94A3B8 !important; }
-    .sec1-table input { font-size: 12px; }
+    .gp-bar { padding: 3px 6px; }
+    .office-sub { font-size: 9.5px; }
+    .gp-box label { font-size: 10px; }
+    .gp-box select { display: none !important; }
+    .gp-print-val { display: inline !important; font-size: 11px; }
+
+    .status-bar { margin-bottom: 4px; }
+    .status-label { padding: 4px 8px; font-size: 10px; min-width: 165px; }
+    .status-value { padding: 4px 8px; font-size: 10.5px; }
+
+    .sec-hdr { padding: 3px 8px; font-size: 10px; margin-top: 4px; }
+
+    table { table-layout: auto; width: 100%; }
+    th, td {
+      padding: 2px 4px !important;
+      border-color: #94A3B8;
+      white-space: normal !important;
+      word-wrap: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+    .sec1-table td.sl { width: 28px; font-size: 9.5px; }
+    .sec1-table td.lbl { width: 220px; font-size: 9.5px; }
+    .sec1-table td.chk {
+      width: auto;
+      background: #FFFFFF !important;
+      color: var(--text-dark) !important;
+      text-align: left !important;
+      padding-left: 8px !important;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
     .sec1-table input[type="date"], .sec2-table input[type="date"], .sig-date-inp input[type="date"] { display: none !important; }
     .print-date-text { display: inline !important; font-weight: 700; }
 
     .sec2-table tr.empty-row { display: none !important; }
     .sec2-table td.edit-cell { background: #FFFFFF !important; }
-    .sec2-table input { font-size: 11px; }
-    .sec2-table th, .sec2-table td { padding: 3px 4px; border-color: #94A3B8; }
-    .title-banner h1 { font-size: 16px; }
-    .title-banner p { font-size: 12px; }
-    .sig-card { width: 220px; }
-    .sig-top { height: 36px; font-size: 11.5px; }
-    .stamp-box { font-size: 10.5px; padding: 6px 8px; min-width: 190px; }
+    .sec2-table th { font-size: 9px; line-height: 1.15; }
+    .sec2-table td { font-size: 9.2px; line-height: 1.18; }
+    .sec2-table input { font-size: 9.2px; padding: 0; }
+    .sec2-table td.rem-col { font-size: 8.5px; max-width: 155px; }
+
+    .total-row td, .excess-summary-row td { font-size: 9.5px; padding: 3px 4px !important; }
+
+    .slo-row { margin-top: 6px; page-break-inside: avoid; }
+    .stamps-row { margin-top: 6px; gap: 6px; page-break-inside: avoid; }
+    .bottom-sigs { margin-top: 8px; page-break-inside: avoid; }
+    .sig-card { width: 190px; }
+    .sig-top { height: 28px; font-size: 10px; padding-bottom: 2px; }
+    .sig-date-row { font-size: 9.5px; }
+    .sig-date-lbl { padding: 2px 6px; }
+    .stamp-box { font-size: 9px; line-height: 1.25; padding: 4px 6px; min-width: 165px; max-width: 240px; }
   }
 </style>
 </head>
@@ -494,8 +553,8 @@
       <tr>
         <th>Sl.</th>
         <th>Field Name (আবশ্যিক তথ্য)</th>
-        <th>Manual Entry</th>
-        <th>Format / Check</th>
+        <th class="inp-col">Manual Entry</th>
+        <th class="chk-col"><span class="screen-only">Format / Check</span><span class="print-only">Verified Details</span></th>
         <th class="note-col">BMSSY Portal &amp; Document Verification Note</th>
       </tr>
     </thead>
@@ -815,10 +874,11 @@ function recalculate() {
   let sixtyDt = null;
   if (dob) {
     const age = diffYM(dob, today);
-    document.getElementById("chkDob").textContent = `${age.y} Yrs (Age)`;
+    document.getElementById("chkDob").innerHTML = `<span class="screen-only">${age.y} Yrs (Age)</span><span class="print-only">${fmtDMY(dob)} &nbsp;(${age.y} Yrs)</span>`;
     sixtyDt = addDays(edate(dob, 720), -1);
     document.getElementById("sixtyDate").textContent = fmtDMY(sixtyDt);
-    document.getElementById("chkSixty").textContent = (today >= sixtyDt) ? "✓ 60 Yrs Done" : "Below 60 Yrs";
+    const sixtySt = (today >= sixtyDt) ? "✓ 60 Yrs Done" : "Below 60 Yrs";
+    document.getElementById("chkSixty").innerHTML = `<span class="screen-only">${sixtySt}</span><span class="print-only">${fmtDMY(sixtyDt)} &nbsp;(${sixtySt})</span>`;
   } else {
     document.getElementById("chkDob").textContent = "";
     document.getElementById("sixtyDate").textContent = "—";
@@ -827,7 +887,7 @@ function recalculate() {
 
   if (regDate) {
     const dur = diffYM(regDate, today);
-    document.getElementById("chkRegDate").textContent = `${dur.y}Y ${dur.m}M`;
+    document.getElementById("chkRegDate").innerHTML = `<span class="screen-only">${dur.y}Y ${dur.m}M</span><span class="print-only">${fmtDMY(regDate)} &nbsp;(${dur.y}Y ${dur.m}M)</span>`;
   } else {
     document.getElementById("chkRegDate").textContent = "";
   }
@@ -1062,12 +1122,35 @@ function recalculate() {
   sRow.className = anyStamp ? "stamps-row" : "stamps-row hidden";
 }
 
+function applyAutoPrintZoom() {
+  let filledRows = 0;
+  for (let i = 0; i < NUM_ROWS; i++) {
+    const tr = document.getElementById(`row_${i}`);
+    if (tr && !tr.classList.contains("empty-row")) filledRows++;
+  }
+  const hasStamps = !document.getElementById("stampsRow").classList.contains("hidden");
+  // Dynamically scale down only when many rows exist so everything ALWAYS fits on 1 A4 Portrait page
+  let z = 1.0;
+  const effectiveRows = filledRows + (hasStamps ? 3 : 0);
+  if (effectiveRows > 26) z = 0.72;
+  else if (effectiveRows > 22) z = 0.78;
+  else if (effectiveRows > 18) z = 0.85;
+  else if (effectiveRows > 14) z = 0.92;
+  document.documentElement.style.setProperty("--print-zoom", z);
+}
+
+window.addEventListener("beforeprint", () => {
+  syncSigDates();
+  applyAutoPrintZoom();
+});
+
 function printOrPDF() {
   const wName = (document.getElementById("workerName").value.trim() || "Worker").toUpperCase();
   const gp = document.getElementById("gpSelect").value.trim().toUpperCase();
   const origTitle = document.title;
   document.title = gp ? `${wName} - ${gp}` : wName;
   syncSigDates();
+  applyAutoPrintZoom();
   window.print();
   setTimeout(() => { document.title = origTitle; }, 1000);
 }
@@ -1144,4 +1227,5 @@ syncSigDates();
 recalculate();
 </script>
 </body>
+<!-- v22-compact-1page -->
 </html>
